@@ -1,0 +1,446 @@
+
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Car Preference Voice Agent</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            font-family: Tahoma, Arial, sans-serif;
+            background: #f3f6fb;
+            color: #1e293b;
+        }
+
+        header {
+            background: #172554;
+            color: white;
+            padding: 24px 8%;
+        }
+
+        header h1 {
+            margin: 0 0 8px;
+            font-size: 24px;
+        }
+
+        header p {
+            margin: 0;
+            color: #bfdbfe;
+            font-size: 13px;
+        }
+
+        .container {
+            width: min(1000px, 92%);
+            margin: 30px auto;
+        }
+
+        .card {
+            background: white;
+            padding: 22px;
+            margin-bottom: 20px;
+            border-radius: 14px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 3px 12px rgba(0,0,0,.04);
+        }
+
+        h2 {
+            font-size: 18px;
+            margin-top: 0;
+        }
+
+        .status {
+            padding: 12px;
+            border-radius: 8px;
+            background: #e2e8f0;
+            font-size: 13px;
+            margin-bottom: 18px;
+        }
+
+        .status.success {
+            background: #dcfce7;
+            color: #166534;
+        }
+
+        .status.error {
+            background: #fee2e2;
+            color: #991b1b;
+        }
+
+        .status.info {
+            background: #dbeafe;
+            color: #1e40af;
+        }
+
+        label {
+            display: block;
+            font-size: 13px;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            font-size: 14px;
+            background: white;
+            margin-bottom: 14px;
+        }
+
+        button {
+            border: none;
+            border-radius: 8px;
+            padding: 12px 18px;
+            font-size: 14px;
+            font-family: inherit;
+            font-weight: bold;
+            cursor: pointer;
+            margin: 4px;
+        }
+
+        button:disabled {
+            opacity: .45;
+            cursor: not-allowed;
+        }
+
+        .primary {
+            background: #2563eb;
+            color: white;
+        }
+
+        .success-btn {
+            background: #16a34a;
+            color: white;
+        }
+
+        .danger {
+            background: #dc2626;
+            color: white;
+        }
+
+        .secondary {
+            background: #e2e8f0;
+            color: #334155;
+        }
+
+        .transcript {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+            min-height: 180px;
+            max-height: 400px;
+            overflow-y: auto;
+            padding: 14px;
+        }
+
+        .message {
+            padding: 12px;
+            border-radius: 10px;
+            margin-bottom: 12px;
+            line-height: 1.9;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        .agent {
+            background: #dbeafe;
+            margin-left: 15%;
+        }
+
+        .person {
+            background: #dcfce7;
+            margin-right: 15%;
+        }
+
+        .message strong {
+            display: block;
+            font-size: 12px;
+            margin-bottom: 4px;
+        }
+
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 16px;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        .microphone {
+            text-align: center;
+            padding: 18px;
+            background: #f8fafc;
+            border-radius: 10px;
+            margin-top: 14px;
+        }
+
+        .microphone-icon {
+            font-size: 36px;
+        }
+
+        audio {
+            width: 100%;
+            margin-top: 12px;
+        }
+
+        .result-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 12px;
+        }
+
+        .result-item {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            padding: 14px;
+            border-radius: 9px;
+        }
+
+        .result-item small {
+            display: block;
+            color: #64748b;
+            margin-bottom: 6px;
+        }
+
+        .result-item strong {
+            overflow-wrap: anywhere;
+        }
+
+        pre {
+            background: #0f172a;
+            color: #d1fae5;
+            direction: ltr;
+            text-align: left;
+            padding: 15px;
+            border-radius: 8px;
+            overflow-x: auto;
+            white-space: pre-wrap;
+        }
+
+        footer {
+            text-align: center;
+            color: #64748b;
+            font-size: 12px;
+            padding: 25px;
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <h1>دستیار هوشمند علاقه‌مندی خودرو</h1>
+    <p>Gemini Powered Voice Survey Agent</p>
+</header>
+
+<main class="container">
+
+    <section class="card">
+
+        <h2>وضعیت سیستم</h2>
+
+        <div id="systemStatus" class="status info">
+            در حال بررسی اتصال...
+        </div>
+
+        <button class="secondary" id="refreshButton">
+            تازه‌سازی اطلاعات
+        </button>
+
+    </section>
+
+
+<section class="card">
+
+    <h2>زمان‌بندی تماس روزانه</h2>
+
+    <div id="schedulerStatus" class="status info">
+        در حال بررسی زمان‌بندی...
+    </div>
+
+    <button
+        id="runSchedulerButton"
+        class="primary"
+    >
+        اجرای آزمایشی Job اکنون
+    </button>
+
+    <button
+        id="refreshSchedulerButton"
+        class="secondary"
+    >
+        تازه‌سازی زمان‌بندی
+    </button>
+
+
+<details id="schedulerHistoryDetails" class="history-details">
+
+    <summary>
+        مشاهده تاریخچه ۵ اجرای اخیر
+    </summary>
+
+    <pre id="schedulerHistory">برای مشاهده تاریخچه، این قسمت را باز کنید.</pre>
+
+</details>
+
+
+</section>
+
+
+    <section class="card">
+
+        <h2>مدیریت شماره‌ها</h2>
+
+        <label for="phoneSelect">
+            انتخاب شماره مجاز برای تماس شبیه‌سازی‌شده
+        </label>
+
+        <select id="phoneSelect">
+            <option value="">در حال بارگذاری...</option>
+        </select>
+
+        <label for="newPhone">
+            افزودن شماره آزمایشی جدید
+        </label>
+
+        <input
+            id="newPhone"
+            type="text"
+            placeholder="مثلاً SIMULATED-002"
+        >
+
+        <button id="addPhoneButton" class="secondary">
+            افزودن شماره
+        </button>
+
+        <div id="phoneStatus"></div>
+
+    </section>
+
+
+    <section class="card">
+
+        <h2>مکالمه صوتی</h2>
+
+        <div id="callStatus" class="status">
+            هنوز تماسی آغاز نشده است.
+        </div>
+
+        <div id="callControls">
+
+            <button id="startCallButton" class="primary">
+                شروع تماس شبیه‌سازی‌شده
+            </button>
+
+        </div>
+
+        <div id="activeCall" class="hidden">
+
+            <p>
+                <strong>شناسه تماس:</strong>
+                <span id="callId"></span>
+            </p>
+
+            <h3>متن مکالمه</h3>
+
+            <div
+                id="transcript"
+                class="transcript"
+                aria-live="polite"
+            ></div>
+
+            <div class="microphone">
+
+                <div class="microphone-icon">🎙️</div>
+
+                <p id="recordStatus">
+                    برای صحبت کردن دکمه ضبط را انتخاب کنید.
+                </p>
+
+                <div class="controls">
+
+                    <button
+                        id="recordButton"
+                        class="success-btn"
+                    >
+                        شروع ضبط صدا
+                    </button>
+
+                    <button
+                        id="stopButton"
+                        class="secondary"
+                        disabled
+                    >
+                        توقف ضبط و ارسال
+                    </button>
+
+                </div>
+
+                <audio
+                    id="replyAudio"
+                    controls
+                    class="hidden"
+                ></audio>
+
+            </div>
+
+            <div class="controls">
+
+                <button
+                    id="finishCallButton"
+                    class="danger"
+                >
+                    پایان تماس و ثبت نتیجه
+                </button>
+
+            </div>
+
+        </div>
+
+    </section>
+
+
+    <section id="results" class="card hidden">
+
+        <h2>نتیجه مکالمه</h2>
+
+        <div id="gateStatus" class="status"></div>
+
+        <div class="result-grid" id="intentGrid"></div>
+
+        <h3>رکورد ذخیره‌شده در دیتابیس</h3>
+
+        <pre id="databaseResult"></pre>
+
+        <h3>Transcript کامل</h3>
+
+        <pre id="fullTranscript"></pre>
+
+    </section>
+
+</main>
+
+
+<footer>
+    AI-Native Systems Design | Assignment 3
+    <br>
+    Sharif University of Technology
+</footer>
+
+
+<script src="/static/app.js"></script>
+
+</body>
+</html>
